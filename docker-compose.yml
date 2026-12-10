@@ -1,0 +1,49 @@
+
+services:
+
+  database:
+    image: postgres:16-alpine
+    container_name: three-tier-database
+    environment:
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: devpassword
+      POSTGRES_DB: threetier
+    volumes:
+      - three-tier-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d threetier"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - three-tier-network
+
+  backend:
+    build: ./backend
+    container_name: three-tier-backend
+    environment:
+      PORT: 5000
+      DATABASE_URL: postgresql://appuser:devpassword@database:5432/threetier
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - three-tier-network
+
+  frontend:
+    build: ./frontend
+    container_name: three-tier-frontend
+    ports:
+      - "8082:80"
+    depends_on:
+      - backend
+    networks:
+      - three-tier-network
+
+volumes:
+  three-tier-pgdata:
+    external: true
+
+networks:
+  three-tier-network:
+    driver: bridge
