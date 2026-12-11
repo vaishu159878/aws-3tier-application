@@ -62,3 +62,19 @@ jobs:
 
       - name: Build Frontend
         run: npm run build
+
+
+
+  docker-build:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build Backend Docker Image
+        run: docker build -t three-tier-backend:ci ./backend
+
+      - name: Build Frontend Docker Image
+        run: docker build -t three-tier-frontend:ci ./frontend
