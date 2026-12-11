@@ -62,6 +62,39 @@ flowchart TD
     I --> K[Frontend Image]
 ```
 
+
+
+### 3. CI/CD and AWS ECR Architecture
+
+```mermaid
+flowchart TB
+    DEV["Developer"] --> GH["GitHub Repository"]
+
+    subgraph CI["CI Pipeline - GitHub Actions"]
+        GH --> TEST["Backend Tests"]
+        GH --> BUILD["Frontend Lint and Build"]
+        GH --> DOCKER["Docker Image Build"]
+        TEST --> DOCKER
+        BUILD --> DOCKER
+    end
+
+    DOCKER --> OIDC["GitHub OIDC Authentication"]
+    OIDC --> IAM["AWS IAM Role"]
+    IAM --> ECR["Amazon ECR"]
+
+    ECR --> BE["Backend Docker Image"]
+    ECR --> FE["Frontend Docker Image"]
+
+    subgraph APP["Three-Tier Application"]
+        USER["User Browser"] --> NGINX["Nginx"]
+        NGINX --> REACT["React Frontend"]
+        NGINX --> API["Node.js Express API"]
+        API --> DB[("PostgreSQL")]
+    end
+
+    ECR -. "Image source" .-> APP
+```
+
 **CI/CD workflow:**
 
 - GitHub Actions runs when code is pushed to `main` or a pull request targets `main`.
