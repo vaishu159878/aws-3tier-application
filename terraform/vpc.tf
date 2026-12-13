@@ -27,8 +27,9 @@ resource "aws_subnet" "public_1" {
   map_public_ip_on_launch = true
 
   tags = {
-    Name = "${var.project_name}-public-subnet-1"
-    Tier = "Public"
+    Name                     = "${var.project_name}-public-subnet-1"
+    Tier                     = "Public"
+    "kubernetes.io/role/elb" = "1"
   }
 }
 
@@ -40,34 +41,41 @@ resource "aws_subnet" "public_2" {
   map_public_ip_on_launch = true
 
   tags = {
-    Name = "${var.project_name}-public-subnet-2"
-    Tier = "Public"
+    Name                     = "${var.project_name}-public-subnet-2"
+    Tier                     = "Public"
+    "kubernetes.io/role/elb" = "1"
   }
 }
 
 # 5. Create Private Subnet 1
+
 resource "aws_subnet" "private_1" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = "10.0.11.0/24"
   availability_zone = var.availability_zones[0]
 
   tags = {
-    Name = "${var.project_name}-private-subnet-1"
-    Tier = "Private"
+    Name                              = "${var.project_name}-private-subnet-1"
+    Tier                              = "Private"
+    "kubernetes.io/role/internal-elb" = "1"
   }
 }
 
+
 # 6. Create Private Subnet 2
+
 resource "aws_subnet" "private_2" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = "10.0.12.0/24"
   availability_zone = var.availability_zones[1]
 
   tags = {
-    Name = "${var.project_name}-private-subnet-2"
-    Tier = "Private"
+    Name                              = "${var.project_name}-private-subnet-2"
+    Tier                              = "Private"
+    "kubernetes.io/role/internal-elb" = "1"
   }
 }
+
 
 # 7. Create Public Route Table
 resource "aws_route_table" "public" {

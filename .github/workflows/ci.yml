@@ -1,4 +1,4 @@
-name: Three Tier Application CI
+name: Three Tier Application CI/CD
 
 on:
   push:
@@ -64,8 +64,9 @@ jobs:
         run: npm run build
 
   docker-build:
-    name: Build and Push Docker Images
+    name: Build, Push and Deploy
     runs-on: ubuntu-latest
+    needs: [backend-test, frontend-build]
 
     permissions:
       contents: read
@@ -110,3 +111,74 @@ jobs:
         run: |
           docker tag three-tier-frontend:ci $REGISTRY/three-tier-frontend:$IMAGE_TAG
           docker push $REGISTRY/three-tier-frontend:$IMAGE_TAG
+
+      - name: Configure kubectl
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          aws eks update-kubeconfig \
+            --region ap-south-1 \
+            --name aws-3tier-eks
+
+      - name: Validate PostgreSQL Secrets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          test -n "$POSTGRES_USER"
+          test -n "$POSTGRES_PASSWORD"
+          test -n "$POSTGRES_DB"
+          test -n "$DATABASE_URL"
+          echo "All required database secrets are configured."
+
+      - name: Create PostgreSQL Kubernetes Secret
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          kubectl create secret generic postgres-secret \
+            --from-literal=POSTGRES_USER="$POSTGRES_USER" \
+            --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
+            --from-literal=POSTGRES_DB="$POSTGRES_DB" \
+            --from-literal=DATABASE_URL="$DATABASE_URL" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+
+      - name: Deploy PostgreSQL
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          kubectl apply -f k8s/postgres-init-configmap.yaml
+          kubectl apply -f k8s/postgres.yaml
+          kubectl rollout status statefulset/postgres --timeout=300s
+
+      - name: Deploy Backend
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          kubectl apply -f k8s/backend.yaml
+          kubectl set image deployment/backend \
+            backend=694463833401.dkr.ecr.ap-south-1.amazonaws.com/three-tier-backend:$IMAGE_TAG
+          kubectl rollout status deployment/backend --timeout=300s
+
+      - name: Deploy Frontend
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          kubectl apply -f k8s/frontend.yaml
+          kubectl set image deployment/frontend \
+            frontend=694463833401.dkr.ecr.ap-south-1.amazonaws.com/three-tier-frontend:$IMAGE_TAG
+          kubectl rollout status deployment/frontend --timeout=300s
+
+      - name: Verify Kubernetes Deployment
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          kubectl get deployments
+          kubectl get pods
+          kubectl get services

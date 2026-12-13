@@ -42,3 +42,4 @@ dist/
 
 # Logs
 *.log
+k8s/postgres-secret.yaml
