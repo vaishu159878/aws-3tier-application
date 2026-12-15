@@ -10,21 +10,36 @@ function App() {
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
 
-  async function fetchTasks() {
-    try {
-      const response = await fetch(`${API}/tasks`);
-      if (!response.ok) throw new Error("Failed to fetch tasks");
+useEffect(() => {
+  const controller = new AbortController();
 
-      setTasks(await response.json());
-      setError("");
+  async function loadTasks() {
+    try {
+      const response = await fetch(`${API}/tasks`, {
+        signal: controller.signal
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch tasks");
+      }
+
+      const data = await response.json();
+
+      if (!controller.signal.aborted) {
+        setTasks(data);
+        setError("");
+      }
     } catch (err) {
-      setError(err.message);
+      if (err.name !== "AbortError" && !controller.signal.aborted) {
+        setError(err.message);
+      }
     }
   }
 
-  useEffect(() => {
-    fetchTasks();
-  }, []);
+  loadTasks();
+
+  return () => controller.abort();
+}, []);
 
   async function addTask(e) {
     e.preventDefault();
