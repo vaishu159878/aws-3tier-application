@@ -43,3 +43,9 @@ dist/
 # Logs
 *.log
 k8s/postgres-secret.yaml
+
+
+# Sensitive credentials and passwords
+*password*.txt
+*.pem
+*.key
