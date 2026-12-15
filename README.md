@@ -1,243 +1,245 @@
-# AWS 3-Tier Application | End-to-End DevOps Project
+# AWS 3-Tier Application – My DevOps Project
 
-An end-to-end DevOps project demonstrating how to develop, containerize, test, and deploy a three-tier Task Management Application using React, Node.js, PostgreSQL, Docker, Kubernetes, Terraform, and AWS.
+## About the Project
 
-The project includes automated CI workflows using GitHub Actions, secure AWS authentication through OpenID Connect (OIDC), and automated Docker image publishing to Amazon Elastic Container Registry (ECR).
+This is my hands-on DevOps project where I built and deployed a three-tier Task Management Application using React, Node.js, PostgreSQL, Docker, Kubernetes, Terraform, and AWS.
 
-## Project Overview
+I created this project to improve my practical knowledge of DevOps tools and understand how applications are developed, containerized, deployed, and managed.
 
-The application consists of three layers:
+While working on this project, I got hands-on experience with Docker, Kubernetes, AWS, Terraform, GitHub Actions, and CI/CD.
 
-1. **Frontend:** React application built with Vite and served through Nginx.
-2. **Backend:** Node.js and Express REST API.
-3. **Database:** PostgreSQL 16 for persistent data storage.
+**Note:** I previously deployed and tested this application on AWS EKS. Later, I deleted the AWS infrastructure to avoid ongoing costs. I continue practising and improving the project locally using Docker Compose and Kind.
 
-Nginx acts as a reverse proxy between the frontend and backend.
+## Application Overview
 
-The application was successfully deployed and tested on Amazon EKS, with PostgreSQL using persistent AWS EBS gp3 storage. The EKS infrastructure was subsequently destroyed to avoid ongoing compute costs.
+The application has three main components:
 
-## Technology Stack
+1. **Frontend:** React application built using Vite.
+2. **Backend:** Node.js and Express.js REST API.
+3. **Database:** PostgreSQL 16.
+
+Nginx is used as a reverse proxy between the frontend and backend.
+
+The application supports basic task management operations such as creating, viewing, updating, and deleting tasks.
+
+## Technologies I Used
 
 | Category | Technologies |
 |---|---|
 | Frontend | React, Vite |
 | Backend | Node.js, Express.js |
-| Database | PostgreSQL 16 |
+| Database | PostgreSQL |
 | Web Server | Nginx |
-| Containers | Docker, Docker Compose |
-| Container Registry | Amazon ECR |
+| Containerization | Docker |
+| Container Management | Docker Compose |
 | CI/CD | GitHub Actions |
-| Cloud Authentication | AWS IAM, GitHub OIDC |
-| Orchestration | Kubernetes, Amazon EKS |
-| Cloud | Amazon Web Services |
+| Cloud Platform | AWS |
+| Container Registry | Amazon ECR (previously used) |
+| Orchestration | Kubernetes, Amazon EKS, Kind |
 | Infrastructure as Code | Terraform |
-| Persistent Storage | AWS EBS gp3 |
+| Autoscaling | Kubernetes HPA |
 | Version Control | Git, GitHub |
 
-## Architecture
-
-### 1. Application Architecture
+## Application Architecture
 
 ```mermaid
 flowchart TD
     A[User / Browser] --> B[Nginx Reverse Proxy]
     B --> C[React Frontend]
-    B --> D[Node.js Express API]
+    B --> D[Node.js Express Backend]
     D --> E[(PostgreSQL Database)]
 ```
 
-### 2. CI and Container Image Publishing Architecture
+## What I Implemented
 
-```mermaid
-flowchart TD
-    A[Developer] --> B[GitHub Repository]
-    B --> C[GitHub Actions]
-    C --> D[Backend Tests]
-    C --> E[Frontend Lint and Build]
-    C --> F[Docker Image Build]
-    F --> G[GitHub OIDC Authentication]
-    G --> H[AWS IAM Role]
-    H --> I[Amazon ECR]
-    I --> J[Backend Image]
-    I --> K[Frontend Image]
-```
+During this project, I worked on the following tasks:
 
+- Created Dockerfiles for the frontend and backend.
+- Used Docker Compose to run the application with multiple containers.
+- Configured Nginx as a reverse proxy.
+- Created Kubernetes Deployments and Services.
+- Deployed PostgreSQL using a StatefulSet.
+- Used ConfigMaps and Secrets for Kubernetes configuration.
+- Configured persistent storage using AWS EBS gp3 during the EKS deployment.
+- Created AWS infrastructure using Terraform.
+- Worked with GitHub Actions for automated testing and Docker image builds.
+- Used AWS IAM OIDC authentication during the original AWS deployment.
+- Implemented Kubernetes Horizontal Pod Autoscaling and tested it locally.
 
+## GitHub Actions and CI/CD
 
-### 3. CI/CD and AWS ECR Architecture
+I used GitHub Actions to automate the testing and build process of my application.
 
-```mermaid
-flowchart TB
-    DEV["Developer"] --> GH["GitHub Repository"]
-
-    subgraph CI["CI Pipeline - GitHub Actions"]
-        GH --> TEST["Backend Tests"]
-        GH --> BUILD["Frontend Lint and Build"]
-        GH --> DOCKER["Docker Image Build"]
-        TEST --> DOCKER
-        BUILD --> DOCKER
-    end
-
-    DOCKER --> OIDC["GitHub OIDC Authentication"]
-    OIDC --> IAM["AWS IAM Role"]
-    IAM --> ECR["Amazon ECR"]
-
-    ECR --> BE["Backend Docker Image"]
-    ECR --> FE["Frontend Docker Image"]
-
-    subgraph APP["Three-Tier Application"]
-        USER["User Browser"] --> NGINX["Nginx"]
-        NGINX --> REACT["React Frontend"]
-        NGINX --> API["Node.js Express API"]
-        API --> DB[("PostgreSQL")]
-    end
-
-    ECR -. "Image source" .-> APP
-```
-
-**CI/CD workflow:**
-
-- GitHub Actions runs when code is pushed to `main` or a pull request targets `main`.
-- Backend tests run automatically.
-- Frontend linting and production build are verified.
-- Docker images are built for both application services.
-- On pushes to `main`, GitHub Actions authenticates to AWS using OIDC.
-- Docker images are tagged with the Git commit SHA and pushed to Amazon ECR.
-
-AWS credentials are not stored as long-lived GitHub secrets. The workflow assumes a restricted IAM role through OIDC.
-
-### 3. AWS EKS Architecture (Previously Tested)
-
-```mermaid
-flowchart TD
-    A[User / Browser] --> B[Frontend Service]
-    B --> C[React + Nginx Pod]
-    C --> D[Backend Service]
-    D --> E[Node.js + Express Pod]
-    E --> F[PostgreSQL Service]
-    F --> G[PostgreSQL StatefulSet]
-    G --> H[Persistent Volume Claim]
-    H --> I[AWS EBS gp3 Volume]
-    J[Amazon ECR] --> C
-    J --> E
-```
-
-The application was accessed during testing using Kubernetes port forwarding. No public LoadBalancer was provisioned.
-
-## Features
-
-- Create, read, update, and delete tasks.
-- REST API developed using Express.js.
-- PostgreSQL database integration and persistence.
-- React frontend with Nginx reverse proxy.
-- Dockerized frontend and backend services.
-- Multi-container orchestration using Docker Compose.
-- Automated backend testing using Node.js test runner and Supertest.
-- Automated frontend linting and production builds.
-- Automated Docker image builds using GitHub Actions.
-- Secure AWS authentication using GitHub OIDC.
-- Automated Docker image publishing to Amazon ECR.
-- Commit-based Docker image tagging.
-- AWS infrastructure provisioned using Terraform.
-- Kubernetes Deployments, Services, StatefulSets, ConfigMaps, and Secrets.
-- Persistent PostgreSQL storage using AWS EBS gp3.
-
-## GitHub Actions CI Pipeline
-
-Workflow file:
+I created a workflow file at:
 
 `.github/workflows/ci.yml`
 
-### Pipeline Jobs
+### What my workflow does
 
-| Job | Responsibilities |
+### What my current workflow does
+
+My current workflow contains three jobs:
+
+| Job | Description |
 |---|---|
-| Backend Tests | Install dependencies and execute automated tests |
-| Frontend Lint and Build | Run ESLint and generate production build |
-| Build and Push Docker Images | Build images, authenticate to AWS, and publish images to ECR |
+| Backend Tests | Installs backend dependencies and runs `npm test`. |
+| Frontend Lint and Build | Runs ESLint and builds the React application. |
+| Docker Build | Builds Docker images for the frontend and backend. |
 
-### Backend Testing
+### Previous AWS Deployment
 
-The backend uses the Node.js built-in test runner and Supertest.
+In the earlier version of this project, I also configured a GitHub Actions job to push Docker images to Amazon ECR and deploy the application to Amazon EKS.
 
-Automated tests cover:
-- Health endpoint.
-- Fetching tasks.
-- Validation of blank task titles.
-- Creating tasks.
-- Handling missing tasks during deletion.
+That AWS deployment workflow was used when my AWS infrastructure was active. I later removed the AWS resources to avoid ongoing costs. The current workflow focuses on CI and local development.
 
-### AWS OIDC Authentication
+### AWS Integration
 
-GitHub Actions uses:
+During my AWS deployment, I configured GitHub Actions to:
 
-- `aws-actions/configure-aws-credentials`
-- `aws-actions/amazon-ecr-login`
-- AWS IAM OIDC identity provider.
-- A restricted IAM role for ECR image publishing.
+- Authenticate with AWS using IAM OIDC.
+- Push Docker images to Amazon ECR.
+- Update Kubernetes deployments on Amazon EKS.
+- Create Kubernetes database secrets using GitHub repository secrets.
+- Verify deployment status using `kubectl`.
 
-This avoids storing permanent AWS access keys in GitHub Actions.
+I also used a self-hosted Windows runner for the EKS deployment job.
 
-### Docker Image Repositories
+**Current status:** The AWS IAM role, OIDC provider, ECR repositories, and EKS infrastructure were deleted after completing the deployment and testing. Therefore, the AWS publishing and deployment jobs are retained as historical project configuration but are not currently operational.
 
-AWS region: `ap-south-1` (Mumbai)
+I am continuing to practise and improve the CI workflow without depending on active AWS infrastructure.
 
-**Backend ECR repository**
+## AWS Infrastructure Using Terraform
 
-```text
-694463833401.dkr.ecr.ap-south-1.amazonaws.com/three-tier-backend
+I used Terraform to create the AWS infrastructure in the Mumbai region (`ap-south-1`).
+
+The resources included:
+
+- VPC.
+- Internet Gateway.
+- Two public subnets.
+- Two private subnets.
+- Route tables.
+- Security groups.
+- Amazon EKS cluster.
+- Managed node group.
+- IAM roles and policies.
+- EBS CSI driver integration.
+
+I successfully deployed and tested the application on EKS.
+
+After completing the deployment and testing, I destroyed the AWS infrastructure to avoid unnecessary charges.
+
+The Terraform configuration files are still available in this repository for learning and future practice.
+
+**Important:** Running `terraform apply` can create billable AWS resources. Always check the Terraform plan and AWS costs before applying.
+
+## Kubernetes Deployment
+
+I used Kubernetes to deploy and manage the application.
+
+During my AWS deployment, I worked with:
+
+| Component | Kubernetes Resource |
+|---|---|
+| Frontend | Deployment and Service |
+| Backend | Deployment and Service |
+| PostgreSQL | StatefulSet and Headless Service |
+| Database credentials | Secret |
+| Database initialization | ConfigMap |
+| Persistent storage | PVC using AWS EBS gp3 |
+
+I also practised checking pods, services, deployments, storage classes, and persistent volume claims using `kubectl`.
+
+The original EKS environment has been deleted. I now use a local Kind cluster to continue practising Kubernetes.
+
+## Horizontal Pod Autoscaling (HPA)
+
+As part of improving my Kubernetes knowledge, I implemented Horizontal Pod Autoscaling for the backend application.
+
+HPA automatically adjusts the number of backend pods based on CPU utilization.
+
+### HPA Configuration
+
+| Setting | Value |
+|---|---|
+| API Version | autoscaling/v2 |
+| Metric | CPU utilization |
+| CPU Target | 60% |
+| Minimum Replicas | 2 |
+| Maximum Replicas | 5 |
+
+I also added CPU and memory requests and limits to the backend Deployment.
+
+### HPA Testing
+
+To test autoscaling, I created a temporary load-generator pod inside my Kind cluster.
+
+I sent 3,000 HTTP requests to the backend API and observed the HPA behaviour.
+
+**My test results:**
+
+| Test | Result |
+|---|---|
+| Initial backend replicas | 2 |
+| CPU utilization observed | 106% |
+| Configured CPU target | 60% |
+| Backend scaling | 2 to 4 replicas |
+| CPU after load test | 0–1% |
+| Final backend replicas | 2 |
+| Final pod status | 2/2 Running |
+
+The HPA increased the number of backend pods when CPU utilization went above the configured target. After the load test finished and CPU utilization decreased, it scaled the backend back to two replicas.
+
+I verified this using:
+
+```bash
+kubectl get hpa
+kubectl describe hpa backend-hpa
+kubectl get pods -l app=backend
+kubectl top pods
 ```
 
-**Frontend ECR repository**
+This implementation and testing were done locally using Kind, not on the currently deleted AWS EKS cluster.
 
-```text
-694463833401.dkr.ecr.ap-south-1.amazonaws.com/three-tier-frontend
-```
+### Local Kubernetes Files
 
-Images are tagged using the Git commit SHA.
+- `k8s/backend-local.yaml` – Backend Deployment and Service for Kind.
+- `k8s/postgres-local.yaml` – PostgreSQL StatefulSet for Kind.
+- `k8s/backend-hpa.yaml` – HPA configuration.
 
-Example:
+## Run the Application Locally
 
-```text
-three-tier-backend:9ef6e5f32f95edcf238f5a38322519143b1fed0c
-three-tier-frontend:9ef6e5f32f95edcf238f5a38322519143b1fed0c
-```
-
-The original `v1` image tags are also preserved.
-
-## Run Locally Using Docker Compose
-
-### Prerequisites
+### Requirements
 
 - Docker Desktop
 - Git
 
-### 1. Clone the repository
+### Step 1: Clone the repository
 
 ```bash
 git clone https://github.com/vaishu159878/aws-3tier-application.git
 cd aws-3tier-application
 ```
 
-### 2. Start the application
+### Step 2: Start the application
 
 ```bash
 docker compose up -d --build
 ```
 
-### 3. Verify running containers
+### Step 3: Check containers
 
 ```bash
 docker compose ps
 ```
 
-### 4. Access the application
+### Step 4: Open the application
 
 ```text
 http://localhost:8082
 ```
 
-### 5. Check backend health
+### Step 5: Check backend health
 
 ```bash
 curl http://localhost:8082/api/health
@@ -252,99 +254,13 @@ Expected response:
 }
 ```
 
-### 6. Stop the application
+### Step 6: Stop the containers
 
 ```bash
 docker compose down
 ```
 
 The named database volume is retained when using this command.
-
-## AWS Infrastructure Using Terraform
-
-AWS infrastructure was provisioned in the Mumbai region (`ap-south-1`).
-
-### Resources Provisioned
-
-- AWS VPC (`10.0.0.0/16`).
-- Internet Gateway.
-- Two public and two private subnets.
-- Route tables and associations.
-- Security groups.
-- Amazon EKS cluster.
-- Managed EKS node group.
-- IAM roles and policies.
-- EBS CSI driver integration.
-
-### Terraform Commands
-
-Run these commands from the `terraform` directory:
-
-```bash
-terraform init
-terraform fmt
-terraform validate
-terraform plan
-terraform apply
-```
-
-Review the plan before approving infrastructure changes.
-
-View outputs:
-
-```bash
-terraform output
-```
-
-**Important:** The Terraform-managed EKS infrastructure was successfully destroyed after testing to avoid ongoing compute costs. The configuration is retained in the repository and can be reviewed or used to recreate infrastructure.
-
-Always review AWS costs and resource status before applying Terraform.
-
-## Kubernetes Deployment
-
-The application was deployed and tested on Amazon EKS.
-
-### Kubernetes Resources
-
-| Component | Kubernetes Resource |
-|---|---|
-| Frontend | Deployment + ClusterIP Service |
-| Backend | Deployment + ClusterIP Service |
-| PostgreSQL | StatefulSet + Headless Service |
-| Database Storage | 5 GiB gp3 Persistent Volume Claim |
-| Database Credentials | Kubernetes Secret |
-| Database Initialization | ConfigMap |
-| Storage Provisioning | EBS CSI Driver |
-
-### Deployment Verification
-
-```bash
-kubectl get nodes
-kubectl get pods -A
-kubectl get services
-kubectl get pvc
-kubectl get storageclass
-```
-
-### Access Application Through Port Forwarding
-
-```bash
-kubectl port-forward service/frontend 8082:80
-```
-
-Open:
-
-```text
-http://localhost:8082
-```
-
-### Verify Database Persistence
-
-```bash
-kubectl exec postgres-0 -- psql -U appuser -d threetier -c "SELECT * FROM tasks;"
-```
-
-CRUD operations were tested, and database records were verified directly in PostgreSQL.
 
 ## Project Structure
 
@@ -356,8 +272,6 @@ aws-3tier-application/
 │       └── ci.yml
 │
 ├── aws-iam/
-│   ├── github-trust-policy.json
-│   └── ecr-push-policy.json
 │
 ├── backend/
 │   ├── Dockerfile
@@ -371,7 +285,11 @@ aws-3tier-application/
 │   └── src/
 │
 ├── k8s/
-│   └── Kubernetes manifests
+│   ├── backend.yaml
+│   ├── backend-hpa.yaml
+│   ├── backend-local.yaml
+│   ├── postgres-local.yaml
+│   └── other Kubernetes manifests
 │
 ├── terraform/
 │   ├── providers.tf
@@ -379,15 +297,12 @@ aws-3tier-application/
 │   ├── vpc.tf
 │   ├── security_groups.tf
 │   ├── iam.tf
-│   ├── eks.tf
-│   └── ...
+│   └── eks.tf
 │
 ├── docker-compose.yml
 ├── .gitignore
 └── README.md
 ```
-
-Only include filenames that actually exist in your repository. Do not commit Kubernetes Secret manifests containing real credentials, AWS credentials, or Terraform state files.
 
 ## Current Project Status
 
@@ -395,54 +310,50 @@ Only include filenames that actually exist in your repository. Do not commit Kub
 |---|---|
 | React frontend | Completed |
 | Node.js backend | Completed |
-| PostgreSQL integration | Completed |
+| PostgreSQL integration | Tested |
 | CRUD operations | Tested |
-| Dockerfiles | Completed |
+| Docker | Practised and tested |
 | Docker Compose | Tested |
-| Nginx reverse proxy | Tested |
-| AWS VPC and networking | Provisioned and destroyed |
-| AWS Security Groups | Provisioned and destroyed |
-| Amazon EKS | Deployed, tested, and destroyed |
-| EKS managed node group | Deployed and destroyed |
-| Amazon ECR | Images published and verified |
-| EBS CSI driver | Configured and tested |
-| gp3 persistent storage | Configured and tested |
-| Kubernetes application deployment | Tested |
-| Backend-database connectivity | Verified |
-| Database persistence | Verified |
-| GitHub Actions CI | Completed |
-| AWS OIDC authentication | Completed |
-| Automated ECR image publishing | Completed |
-| Amazon RDS | Future enhancement |
-| Monitoring and Logging | Future enhancement |
+| Nginx | Configured and tested |
+| Terraform | AWS infrastructure created and destroyed |
+| Amazon EKS | Previously deployed and tested |
+| Amazon ECR | Previously used; repositories deleted |
+| GitHub Actions | CI workflow implemented |
+| AWS OIDC | Previously configured; resources deleted |
+| Kubernetes | Practised on EKS and Kind |
+| Kubernetes HPA | Implemented and tested locally |
+| HPA scale-up and scale-down | Verified on Kind |
 
-## Future Enhancements
+## What I Learned
 
-- Implement automated deployment to Amazon EKS.
-- Introduce Helm charts for Kubernetes deployments.
-- Integrate Prometheus and Grafana.
-- Improve secrets management.
-- Explore Amazon RDS for PostgreSQL.
-- Implement production-grade security and high availability.
+While working on this project, I got practical experience with:
 
-## Learning Outcomes
+- Building and running Docker containers.
+- Using Docker Compose for multiple services.
+- Understanding Kubernetes Deployments, Services, and StatefulSets.
+- Working with Kubernetes ConfigMaps, Secrets, and PVCs.
+- Creating AWS infrastructure using Terraform.
+- Deploying applications on Amazon EKS.
+- Creating CI workflows using GitHub Actions.
+- Understanding AWS IAM and OIDC authentication.
+- Implementing Kubernetes Horizontal Pod Autoscaling.
+- Testing application behaviour under load.
+- Understanding the importance of AWS cost management.
 
-This project provided practical experience with:
+I also faced and solved different configuration and deployment issues during this project, which helped me understand these tools better.
 
-- Three-tier application architecture.
-- REST API development and testing.
-- Docker image creation and containerization.
-- Docker Compose.
-- AWS networking and IAM.
-- Infrastructure as Code using Terraform.
-- Amazon EKS and Kubernetes.
-- Persistent storage using AWS EBS.
-- GitHub Actions CI workflows.
-- GitHub OIDC authentication with AWS.
-- Amazon ECR image publishing.
-- Cloud cost awareness and infrastructure cleanup.
+## Future Improvements
 
-## Author
+I would like to continue improving this project by:
+
+- Learning and implementing Helm charts.
+- Practising Argo CD and GitOps.
+- Improving Prometheus and Grafana monitoring.
+- Adding better application security.
+- Improving CI/CD automation.
+- Learning more about production Kubernetes deployments.
+
+## About Me
 
 **Vaishnavi Nalawade**
 
