@@ -1,41 +1,44 @@
-# AWS 3-Tier Application – My DevOps Project
+# AWS 3-Tier Application – DevOps Project
+
+A hands-on DevOps project demonstrating application development, containerization, Kubernetes orchestration, AWS infrastructure provisioning, CI automation, and Docker image security.
 
 ## About the Project
 
 This is my hands-on DevOps project where I built and deployed a three-tier Task Management Application using React, Node.js, PostgreSQL, Docker, Kubernetes, Terraform, and AWS.
 
-I created this project to improve my practical knowledge of DevOps tools and understand how applications are developed, containerized, deployed, and managed.
+I created this project to strengthen my practical knowledge of DevOps tools and understand how applications are developed, containerized, deployed, monitored, and managed.
 
-While working on this project, I got hands-on experience with Docker, Kubernetes, AWS, Terraform, GitHub Actions, and CI/CD.
+Throughout this project, I gained hands-on experience with Docker, Kubernetes, AWS, Terraform, GitHub Actions, CI/CD, and container security.
 
-**Note:** I previously deployed and tested this application on AWS EKS. Later, I deleted the AWS infrastructure to avoid ongoing costs. I continue practising and improving the project locally using Docker Compose and Kind.
+**AWS deployment status:** I previously deployed and tested this application on Amazon EKS. After completing the deployment and testing, I deleted the AWS infrastructure to avoid ongoing costs. I continue practising and improving the project locally using Docker Compose and Kind.
 
 ## Application Overview
 
-The application has three main components:
+The application consists of three main components:
 
 1. **Frontend:** React application built using Vite.
 2. **Backend:** Node.js and Express.js REST API.
 3. **Database:** PostgreSQL 16.
 
-Nginx is used as a reverse proxy between the frontend and backend.
+Nginx is configured as a reverse proxy between the frontend and backend.
 
-The application supports basic task management operations such as creating, viewing, updating, and deleting tasks.
+The application supports CRUD (Create, Read, Update, Delete) operations for task management.
 
-## Technologies I Used
+## Technologies Used
 
 | Category | Technologies |
 |---|---|
 | Frontend | React, Vite |
 | Backend | Node.js, Express.js |
-| Database | PostgreSQL |
+| Database | PostgreSQL 16 |
 | Web Server | Nginx |
 | Containerization | Docker |
 | Container Management | Docker Compose |
 | CI/CD | GitHub Actions |
+| Security Scanning | Trivy |
 | Cloud Platform | AWS |
 | Container Registry | Amazon ECR (previously used) |
-| Orchestration | Kubernetes, Amazon EKS, Kind |
+| Container Orchestration | Kubernetes, Amazon EKS, Kind |
 | Infrastructure as Code | Terraform |
 | Autoscaling | Kubernetes HPA |
 | Version Control | Git, GitHub |
@@ -52,49 +55,70 @@ flowchart TD
 
 ## What I Implemented
 
-During this project, I worked on the following tasks:
-
 - Created Dockerfiles for the frontend and backend.
-- Used Docker Compose to run the application with multiple containers.
+- Used Docker Compose to run multiple application containers.
 - Configured Nginx as a reverse proxy.
 - Created Kubernetes Deployments and Services.
 - Deployed PostgreSQL using a StatefulSet.
 - Used ConfigMaps and Secrets for Kubernetes configuration.
 - Configured persistent storage using AWS EBS gp3 during the EKS deployment.
-- Created AWS infrastructure using Terraform.
-- Worked with GitHub Actions for automated testing and Docker image builds.
+- Provisioned AWS infrastructure using Terraform.
+- Implemented GitHub Actions for automated testing and Docker image builds.
 - Used AWS IAM OIDC authentication during the original AWS deployment.
 - Implemented Kubernetes Horizontal Pod Autoscaling and tested it locally.
+- Used Trivy to scan and improve Docker image security.
 
-## GitHub Actions and CI/CD
+## GitHub Actions – CI Pipeline
 
-I used GitHub Actions to automate the testing and build process of my application.
+I implemented a GitHub Actions workflow to automate the testing, validation, Docker image building, and security scanning processes.
 
-I created a workflow file at:
+Workflow file:
 
 `.github/workflows/ci.yml`
 
-### What my workflow does
+### Current CI Pipeline
 
-### What my current workflow does
-
-My current workflow contains three jobs:
+My current workflow contains four jobs:
 
 | Job | Description |
 |---|---|
-| Backend Tests | Installs backend dependencies and runs `npm test`. |
+| Backend Tests | Installs backend dependencies and runs automated tests using `npm test`. |
 | Frontend Lint and Build | Runs ESLint and builds the React application. |
-| Docker Build | Builds Docker images for the frontend and backend. |
+| Build Docker Images | Builds Docker images for the frontend and backend. |
+| Trivy Security Scan | Scans both Docker images for known vulnerabilities. |
 
-### Previous AWS Deployment
+### CI Pipeline Flow
 
-In the earlier version of this project, I also configured a GitHub Actions job to push Docker images to Amazon ECR and deploy the application to Amazon EKS.
+```mermaid
+flowchart TD
+    A[Push Code to GitHub] --> B[Backend Tests]
+    A --> C[Frontend Lint and Build]
+    B --> D[Build Docker Images]
+    C --> D
+    D --> E[Trivy Security Scan]
+    E --> F[CI Pipeline Completed]
+```
 
-That AWS deployment workflow was used when my AWS infrastructure was active. I later removed the AWS resources to avoid ongoing costs. The current workflow focuses on CI and local development.
+### Latest GitHub Actions Result
 
-### AWS Integration
+My latest GitHub Actions workflow run completed successfully.
 
-During my AWS deployment, I configured GitHub Actions to:
+| Job | Result |
+|---|---|
+| Backend Tests | Passed |
+| Frontend Lint and Build | Passed |
+| Build Docker Images | Passed |
+| Trivy Security Scan | Passed |
+
+**Workflow run:** #17
+
+**Total duration:** 1 minute 49 seconds.
+
+All four jobs completed successfully.
+
+### Previous AWS Deployment Automation
+
+During the earlier AWS deployment, I also configured GitHub Actions to:
 
 - Authenticate with AWS using IAM OIDC.
 - Push Docker images to Amazon ECR.
@@ -102,17 +126,46 @@ During my AWS deployment, I configured GitHub Actions to:
 - Create Kubernetes database secrets using GitHub repository secrets.
 - Verify deployment status using `kubectl`.
 
-I also used a self-hosted Windows runner for the EKS deployment job.
+I used a self-hosted Windows runner for the EKS deployment job.
 
-**Current status:** The AWS IAM role, OIDC provider, ECR repositories, and EKS infrastructure were deleted after completing the deployment and testing. Therefore, the AWS publishing and deployment jobs are retained as historical project configuration but are not currently operational.
+**Current status:** The AWS IAM role, OIDC provider, ECR repositories, and EKS infrastructure were deleted after deployment and testing. Therefore, the previous AWS publishing and deployment workflow is not currently operational.
 
-I am continuing to practise and improve the CI workflow without depending on active AWS infrastructure.
+The current CI pipeline focuses on automated testing, Docker builds, and security scanning without requiring active AWS infrastructure.
+
+## Docker Image Security with Trivy
+
+I used Trivy to scan Docker images for known vulnerabilities and improve container security.
+
+### Security Improvements
+
+**Frontend Docker image:**
+
+- Updated Alpine Linux packages using `apk upgrade --no-cache`.
+- Rebuilt the frontend image after applying the package updates.
+
+**Backend Docker image:**
+
+- Removed unused npm, npx, Corepack, and Yarn tooling from the final runtime image.
+- Changed the startup command to execute Node.js directly using `node src/server.js`.
+- Kept the production application dependencies in the runtime image.
+
+### Final Trivy Scan Results
+
+| Docker Image | Detected Vulnerabilities |
+|---|---:|
+| Frontend | 0 |
+| Backend | 0 |
+| **Total** | **0** |
+
+The final scans detected zero vulnerabilities in both images using the Trivy vulnerability database available at scan time.
+
+These results do not guarantee that the images are completely vulnerability-free. Regular rescanning is important as new vulnerabilities are discovered.
 
 ## AWS Infrastructure Using Terraform
 
-I used Terraform to create the AWS infrastructure in the Mumbai region (`ap-south-1`).
+I used Terraform to provision AWS infrastructure in the Mumbai region (`ap-south-1`).
 
-The resources included:
+The infrastructure included:
 
 - VPC.
 - Internet Gateway.
@@ -125,13 +178,15 @@ The resources included:
 - IAM roles and policies.
 - EBS CSI driver integration.
 
-I successfully deployed and tested the application on EKS.
+The VPC was configured across two Availability Zones.
+
+I successfully deployed and tested the application on Amazon EKS.
 
 After completing the deployment and testing, I destroyed the AWS infrastructure to avoid unnecessary charges.
 
-The Terraform configuration files are still available in this repository for learning and future practice.
+The Terraform configuration files are still available in the repository for learning and future practice.
 
-**Important:** Running `terraform apply` can create billable AWS resources. Always check the Terraform plan and AWS costs before applying.
+**Important:** Running `terraform apply` can create billable AWS resources. Always review the Terraform plan, resource configuration, and AWS costs before applying.
 
 ## Kubernetes Deployment
 
@@ -144,9 +199,9 @@ During my AWS deployment, I worked with:
 | Frontend | Deployment and Service |
 | Backend | Deployment and Service |
 | PostgreSQL | StatefulSet and Headless Service |
-| Database credentials | Secret |
-| Database initialization | ConfigMap |
-| Persistent storage | PVC using AWS EBS gp3 |
+| Database Credentials | Secret |
+| Database Initialization | ConfigMap |
+| Persistent Storage | PVC using AWS EBS gp3 |
 
 I also practised checking pods, services, deployments, storage classes, and persistent volume claims using `kubectl`.
 
@@ -154,7 +209,7 @@ The original EKS environment has been deleted. I now use a local Kind cluster to
 
 ## Horizontal Pod Autoscaling (HPA)
 
-As part of improving my Kubernetes knowledge, I implemented Horizontal Pod Autoscaling for the backend application.
+I implemented Horizontal Pod Autoscaling for the backend application using Kubernetes HPA.
 
 HPA automatically adjusts the number of backend pods based on CPU utilization.
 
@@ -168,29 +223,29 @@ HPA automatically adjusts the number of backend pods based on CPU utilization.
 | Minimum Replicas | 2 |
 | Maximum Replicas | 5 |
 
-I also added CPU and memory requests and limits to the backend Deployment.
+I also configured CPU and memory requests and limits for the backend Deployment.
 
 ### HPA Testing
 
-To test autoscaling, I created a temporary load-generator pod inside my Kind cluster.
+I tested autoscaling locally using a Kind Kubernetes cluster and a temporary load-generator pod.
 
 I sent 3,000 HTTP requests to the backend API and observed the HPA behaviour.
 
-**My test results:**
+**Test results:**
 
 | Test | Result |
 |---|---|
-| Initial backend replicas | 2 |
-| CPU utilization observed | 106% |
-| Configured CPU target | 60% |
-| Backend scaling | 2 to 4 replicas |
-| CPU after load test | 0–1% |
-| Final backend replicas | 2 |
-| Final pod status | 2/2 Running |
+| Initial Backend Replicas | 2 |
+| CPU Utilization Observed | 106% |
+| Configured CPU Target | 60% |
+| Backend Scaling | 2 to 4 replicas |
+| CPU After Load Test | 0–1% |
+| Final Backend Replicas | 2 |
+| Final Pod Status | 2/2 Running |
 
-The HPA increased the number of backend pods when CPU utilization went above the configured target. After the load test finished and CPU utilization decreased, it scaled the backend back to two replicas.
+When CPU utilization increased above the configured target, HPA scaled the backend from two to four replicas. After the load test finished and CPU utilization decreased, HPA scaled the backend back to two replicas.
 
-I verified this using:
+I verified the results using:
 
 ```bash
 kubectl get hpa
@@ -199,7 +254,7 @@ kubectl get pods -l app=backend
 kubectl top pods
 ```
 
-This implementation and testing were done locally using Kind, not on the currently deleted AWS EKS cluster.
+**Note:** HPA implementation and testing were performed locally using Kind, not on the currently deleted AWS EKS cluster.
 
 ### Local Kubernetes Files
 
@@ -209,37 +264,40 @@ This implementation and testing were done locally using Kind, not on the current
 
 ## Run the Application Locally
 
-### Requirements
+### Prerequisites
 
 - Docker Desktop
 - Git
 
-### Step 1: Clone the repository
+### Step 1: Clone the Repository
 
 ```bash
 git clone https://github.com/vaishu159878/aws-3tier-application.git
+
 cd aws-3tier-application
 ```
 
-### Step 2: Start the application
+### Step 2: Start the Application
 
 ```bash
 docker compose up -d --build
 ```
 
-### Step 3: Check containers
+### Step 3: Check Containers
 
 ```bash
 docker compose ps
 ```
 
-### Step 4: Open the application
+### Step 4: Open the Application
+
+Open the following URL in your browser:
 
 ```text
 http://localhost:8082
 ```
 
-### Step 5: Check backend health
+### Step 5: Check Backend Health
 
 ```bash
 curl http://localhost:8082/api/health
@@ -254,13 +312,13 @@ Expected response:
 }
 ```
 
-### Step 6: Stop the containers
+### Step 6: Stop the Containers
 
 ```bash
 docker compose down
 ```
 
-The named database volume is retained when using this command.
+The named database volume is retained when using this command. To remove volumes as well, Docker Compose provides the `-v` option.
 
 ## Project Structure
 
@@ -308,48 +366,49 @@ aws-3tier-application/
 
 | Component | Status |
 |---|---|
-| React frontend | Completed |
-| Node.js backend | Completed |
-| PostgreSQL integration | Tested |
-| CRUD operations | Tested |
-| Docker | Practised and tested |
+| React Frontend | Completed and tested |
+| Node.js Backend | Completed and tested |
+| PostgreSQL Integration | Tested |
+| CRUD Operations | Tested |
+| Docker | Tested |
 | Docker Compose | Tested |
-| Nginx | Configured and tested |
+| Nginx Reverse Proxy | Configured and tested |
 | Terraform | AWS infrastructure created and destroyed |
 | Amazon EKS | Previously deployed and tested |
 | Amazon ECR | Previously used; repositories deleted |
-| GitHub Actions | CI workflow implemented |
+| GitHub Actions CI | Implemented; all four jobs passed in run #17 |
+| Trivy Security Scanning | Implemented; zero findings in final image scans |
 | AWS OIDC | Previously configured; resources deleted |
 | Kubernetes | Practised on EKS and Kind |
 | Kubernetes HPA | Implemented and tested locally |
-| HPA scale-up and scale-down | Verified on Kind |
+| HPA Scale-up and Scale-down | Verified on Kind |
 
 ## What I Learned
 
-While working on this project, I got practical experience with:
+Through this project, I gained practical experience with:
 
 - Building and running Docker containers.
-- Using Docker Compose for multiple services.
+- Using Docker Compose for multi-container applications.
 - Understanding Kubernetes Deployments, Services, and StatefulSets.
 - Working with Kubernetes ConfigMaps, Secrets, and PVCs.
 - Creating AWS infrastructure using Terraform.
 - Deploying applications on Amazon EKS.
-- Creating CI workflows using GitHub Actions.
+- Building CI pipelines using GitHub Actions.
 - Understanding AWS IAM and OIDC authentication.
+- Scanning and improving Docker image security using Trivy.
 - Implementing Kubernetes Horizontal Pod Autoscaling.
-- Testing application behaviour under load.
-- Understanding the importance of AWS cost management.
-
-I also faced and solved different configuration and deployment issues during this project, which helped me understand these tools better.
+- Testing application behaviour under simulated load.
+- Troubleshooting configuration and deployment issues.
+- Understanding AWS cost management and infrastructure cleanup.
 
 ## Future Improvements
 
-I would like to continue improving this project by:
+I plan to continue improving this project by:
 
 - Learning and implementing Helm charts.
 - Practising Argo CD and GitOps.
 - Improving Prometheus and Grafana monitoring.
-- Adding better application security.
+- Adding further application security checks.
 - Improving CI/CD automation.
 - Learning more about production Kubernetes deployments.
 
